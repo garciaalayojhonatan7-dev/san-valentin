@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Para Ti 💖</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:linear-gradient(#ffd1dc,#ffb6c1);
+height:100vh;
+overflow:hidden;
+}
+
+/* CONTENEDOR */
+.card{
+background:rgba(255,255,255,0.88);
+backdrop-filter:blur(6px);
+width:75%;
+max-width:380px;
+padding:18px;
+border-radius:28px;
+text-align:center;
+box-shadow:0 15px 40px rgba(0,0,0,.25);
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+z-index:10;
+}
+
+h1{color:#ff3d6f}
+
+button{
+border:none;
+background:#ff3d6f;
+color:white;
+padding:12px 28px;
+font-size:16px;
+border-radius:25px;
+cursor:pointer;
+}
+
+/* CORAZONES */
+.heart{
+position:fixed;
+font-size:48px;
+cursor:pointer;
+animation:float 1.4s linear forwards;
+z-index:20;
+}
+
+@keyframes float{
+from{transform:translateY(110vh)}
+to{transform:translateY(-120px)}
+}
+
+/* OSO */
+.bear{
+width:220px;
+margin:10px auto;
+animation:saltar 1s infinite;
+}
+
+@keyframes saltar{
+0%{transform:translateY(0)}
+50%{transform:translateY(-25px)}
+100%{transform:translateY(0)}
+}
+
+/* OSO FINAL */
+.oso-final{
+width:170px;
+animation:celebrar 1.2s infinite;
+}
+
+@keyframes celebrar{
+0%{transform:rotate(0)}
+50%{transform:rotate(8deg)}
+100%{transform:rotate(0)}
+}
+
+/* FOTOS FULL */
+.photos-full{
+position:fixed;
+top:0;
+left:0;
+width:100vw;
+height:100vh;
+display:grid;
+grid-template-columns:repeat(5,1fr);
+z-index:1;
+}
+
+.photos-full img{
+width:100%;
+height:100%;
+object-fit:cover;
+}
+
+/* CONFETI */
+.confetti{
+position:fixed;
+top:-20px;
+font-size:32px;
+animation:caer linear forwards;
+z-index:999;
+}
+
+@keyframes caer{
+to{
+transform:translateY(110vh) rotate(360deg);
+opacity:0;
+}
+}
+
+/* CONTEOS */
+#countdown,#countdownRomantico{
+font-size:60px;
+color:#ff3d6f;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<!-- FOTOS FINAL -->
+<div class="photos-full" id="photosFull" style="display:none">
+<img src="final1.jpg">
+<img src="final2.jpg">
+<img src="final3.jpg">
+<img src="final4.jpg">
+<img src="final5.jpg">
+</div>
+
+<!-- INICIO -->
+<div class="card" id="start">
+<h1>💖Querida Cristhel💖</h1>
+<p>Antes de preguntarte algo importante…<br>¿juegas conmigo? 🥰</p>
+<button onclick="startRomanticCountdown()">Empezar 💕</button>
+</div>
+
+<!-- CONTEO ROMÁNTICO -->
+<div class="card" id="romanticCount" style="display:none">
+<h1 id="countdownRomantico">3</h1>
+<p id="textoRomantico">Preparando algo especial para ti 💕</p>
+</div>
+
+<!-- JUEGO -->
+<div class="card" id="game" style="display:none">
+<h1>Atrapa mis corazones 💖</h1>
+<p id="score">Todos son para ti💖 Corazones: 0 / 7</p>
+<img src="oso.png" class="bear">
+<p>¡Tu puedes Mi amor! 😍</p>
+</div>
+
+<!-- CONTEO TRAVIESO -->
+<div class="card" id="count" style="display:none">
+<h1 id="countdown">3</h1>
+<p id="textoConteo"></p>
+</div>
+
+<!-- PREGUNTA -->
+<div class="card" id="question" style="display:none">
+<h1>💘 ¿Quieres ser mi San Valentín? 💘</h1>
+<img src="foto1.jpg" style="width:230px;border-radius:20px">
+<p>Prometo cuidarte y hacerte feliz 💕</p>
+<button onclick="accept()">Sí 💖</button>
+<button id="noBtn" onmouseover="moveNo()">No 😅</button>
+</div>
+
+<!-- FINAL -->
+<div class="card" id="final" style="display:none">
+<h1>💖 Gracias por decir que sí 💖</h1>
+<p>Te Quiero muchísimo 🥹💕</p>
+<img src="oso.png" class="oso-final">
+</div>
+
+<script>
+let score=0;
+let interval;
+
+/* CONTEO ROMÁNTICO */
+function startRomanticCountdown(){
+document.getElementById("start").style.display="none";
+document.getElementById("romanticCount").style.display="block";
+
+let num=3;
+
+let timer=setInterval(()=>{
+document.getElementById("countdownRomantico").innerText=num;
+num--;
+
+if(num<1){
+clearInterval(timer);
+document.getElementById("textoRomantico").innerText="💖 Comencemos nuestro jueguito 💖";
+
+setTimeout(()=>{
+document.getElementById("romanticCount").style.display="none";
+startGame();
+},2000);
+}
+
+},1000);
+}
+
+/* INICIO JUEGO */
+function startGame(){
+document.getElementById("game").style.display="block";
+interval=setInterval(createHeart,350);
+}
+
+/* CORAZONES */
+function createHeart(){
+const heart=document.createElement("div");
+heart.className="heart";
+heart.innerHTML="💖";
+heart.style.left=Math.random()*95+"vw";
+document.body.appendChild(heart);
+
+heart.onclick=()=>{
+score++;
+document.getElementById("score").innerText="Corazones: "+score+" / 7";
+heart.remove();
+
+if(score>=7){
+clearInterval(interval);
+document.getElementById("game").style.display="none";
+startCountdown();
+}
+};
+
+setTimeout(()=>heart.remove(),1400);
+}
+
+/* CONTEO TRAVIESO */
+function startCountdown(){
+let num=3;
+document.getElementById("count").style.display="block";
+
+let timer=setInterval(()=>{
+document.getElementById("countdown").innerText=num;
+num--;
+
+if(num<1){
+clearInterval(timer);
+document.getElementById("textoConteo").innerText="💋 Mándame un besito sino no te muestro nada";
+
+setTimeout(()=>{
+document.getElementById("count").style.display="none";
+document.getElementById("question").style.display="block";
+},2500);
+}
+
+},1000);
+}
+
+/* BOTON NO */
+function moveNo(){
+const btn=document.getElementById("noBtn");
+btn.style.position="absolute";
+btn.style.left=Math.random()*70+"%";
+btn.style.top=Math.random()*70+"%";
+}
+
+/* ACEPTAR */
+function accept(){
+document.getElementById("question").style.display="none";
+document.getElementById("photosFull").style.display="grid";
+document.getElementById("final").style.display="block";
+lluvia();
+}
+
+/* CONFETI */
+function lluvia(){
+for(let i=0;i<350;i++){
+const c=document.createElement("div");
+c.className="confetti";
+c.innerHTML="💖";
+c.style.left=Math.random()*100+"vw";
+c.style.animationDuration=2+Math.random()*3+"s";
+document.body.appendChild(c);
+setTimeout(()=>c.remove(),5000);
+}
+}
+</script>
+
+</body>
+</html>
